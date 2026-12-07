@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { CertificateDialog } from "@/components/ssl/certificate-dialog";
 import { ResultsTable } from "@/components/ssl/results-table";
 import {
@@ -347,33 +348,48 @@ export function SslCheckerApp() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
+    <div className="app-shell min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-border/80 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/20">
               <ShieldCheck className="size-5" />
             </div>
             <div>
               <h1 className="text-base font-semibold leading-tight tracking-tight">
-                CheckSSL
+                Check<span className="text-primary">SSL</span>
               </h1>
               <p className="text-xs text-muted-foreground">
-                Массовая проверка SSL-сертификатов и сроков действия
+                Проверка SSL-сертификатов
               </p>
             </div>
           </div>
 
-          <Badge variant="outline" className="hidden font-mono text-xs sm:inline-flex">
-            TLS / X.509 · SNI
-          </Badge>
+          <div className="flex items-center gap-3">
+            <Badge variant="outline" className="hidden border-primary/15 bg-primary/5 font-mono text-xs text-primary sm:inline-flex">
+              TLS / X.509 · SNI
+            </Badge>
+            <AnimatedThemeToggler />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+        <section aria-labelledby="page-title" className="flex flex-col items-start gap-3 pb-1">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/15 bg-card/80 px-3 py-1 text-xs font-medium text-primary">
+            <Sparkles aria-hidden="true" className="size-3.5" />
+            Немного заботы о ваших сайтах
+          </span>
+          <h2 id="page-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Сертификаты <span className="text-primary">под контролем</span>
+          </h2>
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Проверьте SSL-сертификаты ваших сайтов и узнайте, какие из них пора продлить.
+          </p>
+        </section>
         <Card>
           <CardHeader>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <CardTitle>Список сайтов для проверки</CardTitle>
                 <CardDescription>
@@ -383,7 +399,7 @@ export function SslCheckerApp() {
                 </CardDescription>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 <Button
                   type="button"
                   variant="outline"
@@ -440,7 +456,8 @@ export function SslCheckerApp() {
               placeholder={
                 "https://example.com\ngithub.com\nhttps://api.example.org:8443/health"
               }
-              className="min-h-36 font-mono text-xs sm:text-sm"
+              aria-label="Список сайтов для проверки"
+              className="min-h-40 rounded-lg bg-background/70 p-3 font-mono text-xs sm:text-sm"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -464,10 +481,10 @@ export function SslCheckerApp() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    Предупреждать за:
-                  </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="expiry-warning-days" className="text-xs text-muted-foreground">
+                    Скоро истекает, если осталось до:
+                  </label>
                   <Select
                     value={String(warningDays)}
                     disabled={isRunning}
@@ -475,7 +492,7 @@ export function SslCheckerApp() {
                       if (val) setWarningDays(Number(val));
                     }}
                   >
-                    <SelectTrigger size="sm" className="w-28">
+                    <SelectTrigger id="expiry-warning-days" size="sm" className="w-24" aria-describedby="expiry-warning-hint">
                       <SelectValue>{warningDays} дн.</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -512,6 +529,10 @@ export function SslCheckerApp() {
               </div>
             </div>
 
+            <p id="expiry-warning-hint" className="text-xs leading-relaxed text-muted-foreground">
+              При следующей проверке сертификаты с остатком до {warningDays} дн. включительно получат отметку «Скоро истекает».
+            </p>
+
             {parsedInput.invalidLines.length > 0 ? (
               <Alert>
                 <AlertTriangle className="size-4" />
@@ -535,10 +556,9 @@ export function SslCheckerApp() {
             ) : null}
           </CardContent>
 
-          <CardFooter className="justify-between gap-3">
+          <CardFooter className="flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
             <span className="text-xs text-muted-foreground">
-              Запросы идут очередью по {concurrency} потоков — безопасно для
-              лимитов Vercel.
+              Проверяем до {concurrency} сайтов одновременно. Результаты появятся ниже.
             </span>
 
             {isRunning ? (
@@ -553,6 +573,7 @@ export function SslCheckerApp() {
             ) : (
               <Button
                 type="button"
+                className="h-10 rounded-lg px-5 shadow-sm shadow-primary/20"
                 disabled={parsedInput.targets.length === 0}
                 onClick={handleStartCheck}
               >

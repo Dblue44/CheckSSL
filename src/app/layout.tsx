@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -30,10 +31,13 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
+      suppressHydrationWarning
       className={cn(inter.variable, jetbrainsMono.variable, "font-sans")}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        <TooltipProvider delay={150}>{children}</TooltipProvider>
+        <ThemeProvider>
+          <TooltipProvider delay={150}>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

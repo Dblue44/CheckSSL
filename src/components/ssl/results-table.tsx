@@ -115,8 +115,8 @@ const ResultRow = memo(function ResultRow({
       onClick={() => onSelect(item)}
     >
       <TableCell className="max-w-[240px]">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <span className="truncate font-mono text-xs font-medium text-foreground">
               {item.displayHost}
             </span>
@@ -125,7 +125,7 @@ const ResultRow = memo(function ResultRow({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={`Открыть ${item.displayHost}`}
             >
               <ExternalLink className="size-3" />
@@ -140,14 +140,14 @@ const ResultRow = memo(function ResultRow({
       </TableCell>
 
       <TableCell>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col items-start gap-0.5">
           <SslStatusBadge status={item.status} />
           {item.error ? (
-            <span className="max-w-[230px] truncate text-[11px] text-destructive">
+            <span className="max-w-full truncate text-[11px] text-destructive">
               {item.error}
             </span>
           ) : cert && !cert.authorized && cert.authorizationErrorLabel ? (
-            <span className="max-w-[230px] truncate text-[11px] text-orange-600 dark:text-orange-400">
+            <span className="max-w-full truncate text-[11px] text-orange-600 dark:text-orange-400">
               {cert.authorizationErrorLabel}
             </span>
           ) : null}
@@ -159,12 +159,14 @@ const ResultRow = memo(function ResultRow({
           <Tooltip>
             <TooltipTrigger
               render={
-                <span className="underline decoration-dotted underline-offset-4" />
+                <span className="block truncate underline decoration-dotted underline-offset-4" />
               }
             >
-              {formatDaysRemaining(cert.daysRemaining)}
+              {cert.daysRemaining} дн.
             </TooltipTrigger>
             <TooltipContent>
+              {formatDaysRemaining(cert.daysRemaining)}
+              <br />
               Действует с {formatDateTimeRu(cert.validFrom)} до{" "}
               {formatDateTimeRu(cert.validTo)}
             </TooltipContent>
@@ -317,23 +319,24 @@ export function ResultsTable({
   const problemsCount = stats.expired + stats.invalid;
 
   return (
-    <Card>
-      <CardHeader className="gap-3 border-b">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="flex items-center gap-2">
+    <Card size="sm" className="gap-0 py-0">
+      <CardHeader className="gap-2 border-b py-3">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             <span>Результаты проверки</span>
             <span className="text-xs font-normal text-muted-foreground tabular-nums">
               ({filteredAndSorted.length} из {results.length})
             </span>
           </CardTitle>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-full sm:w-56">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 sm:flex sm:flex-wrap">
+            <div className="relative col-span-2 w-full sm:w-48">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по домену, CA..."
+                aria-label="Поиск по домену или издателю сертификата"
                 className="pl-8"
               />
             </div>
@@ -344,7 +347,7 @@ export function ResultsTable({
                 if (value) setSortBy(value as SortKey);
               }}
             >
-              <SelectTrigger className="w-[215px]">
+              <SelectTrigger className="w-full min-w-0 sm:w-[215px]" aria-label="Сортировка результатов">
                 <SelectValue>{SORT_LABELS[sortBy]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -412,7 +415,7 @@ export function ResultsTable({
             }
           }}
         >
-          <TabsList className="h-auto flex-wrap">
+          <TabsList className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto [&>[data-slot=tabs-trigger]]:h-7 [&>[data-slot=tabs-trigger]]:flex-none [&>[data-slot=tabs-trigger]]:text-xs">
             <TabsTrigger value="all">Все ({stats.total})</TabsTrigger>
             <TabsTrigger value="valid">Валидные ({stats.valid})</TabsTrigger>
             <TabsTrigger value="expiring">
@@ -428,7 +431,7 @@ export function ResultsTable({
 
       <CardContent className="p-0">
         {filteredAndSorted.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-1 py-12 text-center text-sm text-muted-foreground">
+          <div className="flex flex-col items-center justify-center gap-1 px-3 py-6 text-center text-sm text-muted-foreground">
             <span>Нет результатов по выбранному фильтру</span>
             {searchQuery ? (
               <Button
@@ -442,8 +445,17 @@ export function ResultsTable({
             ) : null}
           </div>
         ) : (
-          <Table>
-            <TableHeader>
+          <Table className="min-w-[920px] table-fixed text-xs [&_td]:px-3 [&_td]:py-1.5 [&_th]:h-8 [&_th]:px-3">
+            <colgroup>
+              <col className="w-[22%]" />
+              <col className="w-[20%]" />
+              <col className="w-[9%]" />
+              <col className="w-[11%]" />
+              <col className="w-[15%]" />
+              <col className="w-[13%]" />
+              <col className="w-[10%]" />
+            </colgroup>
+            <TableHeader className="bg-muted/40">
               <TableRow className="hover:bg-transparent">
                 <TableHead>Домен</TableHead>
                 <TableHead>Статус</TableHead>
