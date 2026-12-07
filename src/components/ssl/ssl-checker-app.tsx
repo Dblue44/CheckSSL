@@ -348,7 +348,7 @@ export function SslCheckerApp() {
   }, []);
 
   return (
-    <div className="app-shell min-h-screen">
+    <div className="app-shell min-h-screen overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-border/80 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">

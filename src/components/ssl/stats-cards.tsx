@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { ValidCardFlowers } from "@/components/ssl/valid-card-flowers";
 import { cn } from "@/lib/utils";
 
 export type FilterTab = "all" | "valid" | "expiring" | "problems" | "error";
@@ -89,7 +90,7 @@ export const StatsCards = memo(function StatsCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="relative isolate grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {items.map((item) => {
         const isActive = activeFilter === item.key;
         return (
@@ -97,12 +98,14 @@ export const StatsCards = memo(function StatsCards({
             key={item.key}
             type="button"
             onClick={() => onSelectFilter(item.key)}
-            className="text-left focus-visible:outline-none"
+            aria-pressed={isActive}
+            className="relative text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
+            {item.key === "valid" ? <ValidCardFlowers active={isActive} /> : null}
             <Card
               size="sm"
               className={cn(
-                "h-full transition-all hover:bg-muted/40",
+                "relative z-10 h-full transition-colors hover:bg-muted",
                 isActive ? "ring-2 ring-primary" : ""
               )}
             >
