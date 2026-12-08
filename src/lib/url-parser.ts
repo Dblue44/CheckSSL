@@ -1,3 +1,4 @@
+import punycode from "punycode/punycode.js";
 import type { ParsedTarget } from "@/types/ssl";
 
 const SCHEME_REGEX = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//;
@@ -66,7 +67,8 @@ export function parseTargetInput(rawInput: string): ParsedTarget | null {
     port = parsedPort;
   }
 
-  const displayHost = port === 443 ? host : `${host}:${port}`;
+  const unicodeHost = punycode.toUnicode(host);
+  const displayHost = port === 443 ? unicodeHost : `${unicodeHost}:${port}`;
 
   return {
     id: `${host}:${port}`,

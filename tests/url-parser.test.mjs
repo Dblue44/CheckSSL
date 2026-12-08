@@ -17,6 +17,7 @@ for (const input of [
     assert.equal(target.host, IDN_HOST);
     assert.equal(target.id, `${IDN_HOST}:443`);
     assert.equal(target.port, 443);
+    assert.equal(target.displayHost, "томир.рф");
     assert.equal(target.input, input);
   });
 }
@@ -26,7 +27,7 @@ test("supports IDN subdomains and non-default ports", () => {
   assert.ok(target);
   assert.equal(target.host, `xn--d1aad1agbce.${IDN_HOST}`);
   assert.equal(target.port, 8443);
-  assert.equal(target.displayHost, `xn--d1aad1agbce.${IDN_HOST}:8443`);
+  assert.equal(target.displayHost, "поддомен.томир.рф:8443");
 });
 
 test("deduplicates Unicode, uppercase and Punycode forms of the same domain", () => {
@@ -38,6 +39,30 @@ test("deduplicates Unicode, uppercase and Punycode forms of the same domain", ()
 
 test("accepts Unicode names with an ASCII top-level domain", () => {
   assert.equal(parseTargetInput("пример.com")?.host, "xn--e1afmkfd.com");
+  assert.equal(parseTargetInput("пример.com")?.displayHost, "пример.com");
+});
+
+for (const input of ["томир174.рф", "https://томир174.рф", "xn--174-2ddtlqm.xn--p1ai"]) {
+  test(`shows the readable domain while keeping the ASCII network host: ${input}`, () => {
+    const target = parseTargetInput(input);
+    assert.ok(target);
+    assert.equal(target.displayHost, "томир174.рф");
+    assert.equal(target.host, "xn--174-2ddtlqm.xn--p1ai");
+    assert.equal(target.id, "xn--174-2ddtlqm.xn--p1ai:443");
+  });
+}
+
+test("display names preserve the network target when submitted for a recheck", () => {
+  for (const input of ["томир174.рф", "томир174.рф:8443", "поддомен.томир.рф:8443", "example.com"]) {
+    const target = parseTargetInput(input);
+    assert.ok(target);
+    const rechecked = parseTargetInput(target.displayHost);
+    assert.ok(rechecked);
+    assert.equal(rechecked.host, target.host);
+    assert.equal(rechecked.port, target.port);
+    assert.equal(rechecked.id, target.id);
+    assert.equal(new URL(`https://${target.displayHost}`).hostname, target.host);
+  }
 });
 
 test("preserves support for ASCII domains, IP addresses and ports", () => {

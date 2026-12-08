@@ -272,6 +272,7 @@ export function ResultsTable({
 
       const haystack = [
         item.displayHost,
+        item.host,
         item.resolvedIp ?? "",
         item.certificate?.issuerOrg ?? "",
         item.certificate?.issuerCN ?? "",
