@@ -2,8 +2,9 @@ import type { ParsedTarget } from "@/types/ssl";
 
 const SCHEME_REGEX = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//;
 const SPLIT_TOKENS_REGEX = /[\r\n,;\t\s]+/;
+// URL converts Unicode hostnames to Punycode; IDN top-level labels use xn-- too.
 const VALID_HOSTNAME_REGEX =
-  /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9](?:[a-z0-9-]{0,57}[a-z0-9])?)$/i;
 const IPV4_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/;
 
 function isValidIpv4Format(host: string): boolean {
